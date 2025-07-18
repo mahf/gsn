@@ -1,0 +1,40 @@
+{
+	"folders": [
+		{
+			"name": "shared",
+			"path": "common/shared"
+		},
+		{
+			"name": "storybook",
+			"path": "common/storybook"
+		},
+		{
+			"name": "core",
+			"path": "packages/core"
+		},
+		{
+			"name": "design",
+			"path": "packages/design"
+		},
+		{
+			"name": "engine-render",
+			"path": "packages/engine-render"
+		},
+		{
+			"name": "sheets",
+			"path": "packages/sheets"
+		},
+		{
+			"name": "root",
+			"path": "."
+		}
+	],
+	"settings": {
+		"typescript.tsdk": "node_modules/typescript/lib",
+		"commentTranslate.targetLanguage": "zh-CN",
+		"commentTranslate.hover.enabled": true,
+		"commentTranslate.source": "Google",
+		"search.followSymlinks": false,
+		"commentTranslate.multiLineMerge": true
+	}
+}

@@ -1,0 +1,4 @@
+{
+    "extends": "@gsnjs/shared/tsconfigs/node",
+    "include": ["vite.config.ts"]
+}
