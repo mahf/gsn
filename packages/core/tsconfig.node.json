@@ -1,4 +1,7 @@
 {
-    "extends": "@gsnjs/shared/tsconfigs/node",
-    "include": ["vite.config.ts"]
+  "extends": "../../common/shared/tsconfigs/node.json",
+  "compilerOptions": {
+    "outDir": "dist"
+  },
+  "include": ["vite.config.ts"]
 }

@@ -1,9 +1,9 @@
 {
-    "extends": "@gsnjs/shared/tsconfigs/base",
-    "compilerOptions": {
-        "rootDir": "src",
-        "outDir": "lib/types"
-    },
-    "references": [{ "path": "./tsconfig.node.json" }],
-    "include": ["src"]
+  "extends": "../../common/shared/tsconfigs/base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
 }
