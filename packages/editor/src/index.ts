@@ -1,199 +1,71 @@
-// Export all components
-export * from './components';
+// Unified Editor Library - Post Refactor
+// This file provides the main exports for the unified @gsnjs/editor package
 
-// Export specialized editors
-export * from './classic';
-export * from './document';
-export * from './markdown';
-export * from './comment';
+// Main editor components
+export { PlateEditor } from './components/editor/plate-editor';
+export { BasicEditor } from './templates/basic-editor';
+export { RichEditor } from './templates/rich-editor';
 
-// Export all hooks
-export * from './hooks';
+// Registry UI components (from Plate)
+export { Editor, EditorContainer } from './registry/ui/editor';
+export { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from './registry/ui/toolbar';
 
-// Export all plugins
-export * from './plugins';
+// Editor variants (backwards compatible)
+export { ClassicEditor } from './components/classic/classic-editor';
+export { CommentEditor } from './components/comment/comment-editor';
+export { DocumentEditor } from './components/document/document-editor';
+export { MarkdownEditor } from './components/markdown/markdown-editor';
 
-// Export UI components
-export * from './ui';
-
-// Export utilities
-export * from './utils';
-
-// Export all types
-export * from './types';
-
-// Re-export main components for convenience
+// Plugin configurations
 export {
-  Editor,
-  SimpleEditor,
-  FullEditor,
-  ReadOnlyEditor,
-  type EditorProps,
-  type EditorRef,
-} from './components/editor';
+  classicEditorPlugins,
+  commentEditorPlugins,
+  documentEditorPlugins,
+  markdownEditorPlugins,
+  basicNodesPlugins,
+  formattingPlugins,
+  advancedPlugins,
+  utilityPlugins,
+} from './components/editor/editor-plugins';
 
-export {
-  Toolbar,
-  ToolbarButton,
-  ToolbarGroup,
-  ToolbarSeparator,
-  TextFormattingGroup,
-  BlockFormattingGroup,
-  ListFormattingGroup,
-  HistoryGroup,
-  DefaultToolbar,
-  type ToolbarProps,
-  type ToolbarButtonProps,
-  type ToolbarGroupProps,
-} from './components/toolbar';
+// Core hooks
+export { useCreateEditor } from './hooks/use-create-editor';
+export { useEditor } from './hooks/use-editor';
+export { useEditorState } from './hooks/use-editor-state';
+export { useEditorValue } from './hooks/use-editor-value';
 
-export {
-  FloatingToolbar,
-  FloatingToolbarButton,
-  FloatingToolbarSeparator,
-  DefaultFloatingToolbar,
-  type FloatingToolbarProps,
-  type FloatingToolbarButtonProps,
-} from './components/floating-toolbar';
+// Plugin hooks
+export { useFormatting } from './hooks/use-formatting';
+export { useUndoRedo } from './hooks/use-undo-redo';
+export { useSearchReplace } from './hooks/use-search-replace';
+export { useCopyPaste } from './hooks/use-copy-paste';
+export { useDragDrop } from './hooks/use-drag-drop';
+export { useCollaboration } from './hooks/use-collaboration';
 
-// Re-export main hooks for convenience
-export {
-  useEditor,
-  type UseEditorOptions,
-  type UseEditorReturn,
-} from './hooks/use-editor';
+// Utilities
+export { cn } from './utils/cn';
 
-export {
-  useEditorValue,
-  type UseEditorValueOptions,
-  type UseEditorValueReturn,
-} from './hooks/use-editor-value';
+// Type exports
+export type * from './types';
 
-export {
-  useFormatting,
-  type UseFormattingOptions,
-  type UseFormattingReturn,
-} from './hooks/use-formatting';
+// Backwards compatibility aliases
+export { PlateEditor as Editor } from './components/editor/plate-editor';
+export { BasicEditor as SimpleEditor } from './templates/basic-editor';
+export { RichEditor as FullEditor } from './templates/rich-editor';
 
-export {
-  useUndoRedo,
-  useCustomUndoRedo,
-  type UseUndoRedoOptions,
-  type UseUndoRedoReturn,
-} from './hooks/use-undo-redo';
-
-export {
-  useLocalStorage,
-  useEditorLocalStorage,
-  useEditorSettings,
-  useRecentDocuments,
-  type UseLocalStorageOptions,
-  type UseLocalStorageReturn,
-} from './hooks/use-local-storage';
-
-export {
-  useSearchReplace,
-  useSearch,
-  type UseSearchReplaceOptions,
-  type UseSearchReplaceReturn,
-  type SearchOptions,
-  type SearchResult,
-} from './hooks/use-search-replace';
-
-export {
-  useCopyPaste,
-  useClipboardText,
-  type UseCopyPasteOptions,
-  type UseCopyPasteReturn,
-} from './hooks/use-copy-paste';
-
-export {
-  useDragDrop,
-  useFileDrop,
-  useImageDrop,
-  type DragDropOptions,
-  type DragDropState,
-  type UseDragDropReturn,
-} from './hooks/use-drag-drop';
-
-export {
-  useCollaboration,
-  usePresence,
-  type User,
-  type CollaborationOptions,
-  type CollaborationState,
-  type UseCollaborationReturn,
-} from './hooks/use-collaboration';
-
-// Re-export design components
-export * from '@gsn/design';
-
-// Re-export commonly used Plate components
+// Re-export Plate utilities
 export {
   Plate,
   PlateProvider,
-  PlateContent,
   createPlateEditor,
   usePlateEditor,
   useEditorRef,
   useEditorState,
-  useElement,
-  useSelected,
-  useFocused,
-  withPlate,
-  withReact,
-  withHistory,
   createPlugins,
-  createBasicNodesPlugin,
-  createBasicStylesPlugin,
-  createAutoformatPlugin,
-  createListPlugin,
-  createLinkPlugin,
-  createTablePlugin,
-  createCodeBlockPlugin,
-  createMediaPlugin,
-  createMentionPlugin,
-  createEmojiPlugin,
-  createExcalidrawPlugin,
-  createMathPlugin,
-  createMarkdownPlugin,
-  createCsvPlugin,
-  createDocxPlugin,
-  createJuicePlugin,
-  createDndPlugin,
-  createFindReplacePlugin,
-  createFloatingPlugin,
-  createIndentPlugin,
-  createLayoutPlugin,
-  createResizablePlugin,
-  createSelectionPlugin,
-  createSlashCommandPlugin,
-  createSuggestionPlugin,
-  createTabbablePlugin,
-  createTogglePlugin,
-  createYjsPlugin,
 } from '@platejs/react';
 
-// Re-export Slate types and utilities
-export type {
-  Editor,
-  Element,
-  Text,
-  Node,
-  Path,
-  Point,
-  Range,
-  Selection,
-  Transforms,
-} from 'slate';
+// Backwards compatibility exports
+export * from './aliases';
 
-export {
-  Editor as SlateEditor,
-  Element as SlateElement,
-  Text as SlateText,
-  Node as SlateNode,
-  Path as SlatePath,
-  Point as SlatePoint,
-  Range as SlateRange,
-  Transforms as SlateTransforms,
-} from 'slate';
+// Re-export design system
+export * from '@gsn/design';

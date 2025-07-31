@@ -7,11 +7,7 @@
   "description": "GSN.js - A comprehensive editor ecosystem built with Plate.js and React",
   "workspaces": [
     "packages/design",
-    "packages/editor/classic-editor",
-    "packages/editor/comment-editor",
-    "packages/editor/document-editor",
-    "packages/editor/markdown-editor",
-    "packages/editor/unified-editor"
+    "packages/editor"
   ],
     "engines": {
         "node": ">=18.0.0",
