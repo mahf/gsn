@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@gsnjs/design": ["./packages/design/src"],
+      "@gsnjs/editor": ["./packages/editor/src"],
+      "@gsnjs/core": ["./packages/core/src"],
+      "@gsnjs/graph": ["./packages/graph/src"],
+      "@gsnjs/icons": ["./packages/icons/src"]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*",
+    "common/*/src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage"
+  ]
+}

@@ -87,11 +87,10 @@ src/
 │   ├── document/        # Document editor
 │   ├── markdown/        # Markdown editor
 │   └── editor/          # Core editor utilities
-├── templates/           # Pre-configured templates
-├── registry/            # UI components from Plate
 ├── plugins/             # Plugin configurations
 ├── hooks/               # React hooks
 ├── types/               # TypeScript definitions
+├── ui/                  # UI Components
 └── utils/               # Utility functions
 ```
 

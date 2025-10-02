@@ -1,17 +1,12 @@
-// 类型定义
-export * from './types';
+// 注意：图谱相关功能已迁移到 @gsnjs/graph 库
+// 此库现在只保留核心基础设施
 
-// 数据模型
-export * from './models';
-
-// 布局引擎
-export * from './layout';
-
-// React Hooks
-export * from './hooks';
-
-// 工具函数
-export * from './utils';
+// 通用工具库重导出
+export { default as clsx } from 'clsx';
+export * as lodash from 'lodash';
+export { nanoid } from 'nanoid';
+export * as zod from 'zod';
+export * as dateFns from 'date-fns';
 
 // 版本信息
 export const VERSION = '1.0.0';
@@ -37,15 +32,4 @@ export const DEFAULT_VIEW_CONFIG = {
   enableAnimation: true
 };
 
-// 快速创建实例的工厂函数
-export function createGraphModel(initialData?: import('./types').GraphData) {
-  return new (require('./models').GraphModel)(initialData);
-}
-
-export function createLayoutEngine(config?: Partial<import('./types').LayoutConfig>) {
-  const engine = new (require('./layout').GraphLayoutEngine)();
-  if (config) {
-    engine.updateConfig(config);
-  }
-  return engine;
-}
+// 工厂函数已迁移到 @gsnjs/graph 库

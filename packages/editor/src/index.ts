@@ -3,12 +3,6 @@
 
 // Main editor components
 export { PlateEditor } from './components/editor/plate-editor';
-export { BasicEditor } from './templates/basic-editor';
-export { RichEditor } from './templates/rich-editor';
-
-// Registry UI components (from Plate)
-export { Editor, EditorContainer } from './registry/ui/editor';
-export { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from './registry/ui/toolbar';
 
 // Editor variants (backwards compatible)
 export { ClassicEditor } from './components/classic/classic-editor';
@@ -17,16 +11,7 @@ export { DocumentEditor } from './components/document/document-editor';
 export { MarkdownEditor } from './components/markdown/markdown-editor';
 
 // Plugin configurations
-export {
-  classicEditorPlugins,
-  commentEditorPlugins,
-  documentEditorPlugins,
-  markdownEditorPlugins,
-  basicNodesPlugins,
-  formattingPlugins,
-  advancedPlugins,
-  utilityPlugins,
-} from './components/editor/editor-plugins';
+export { EditorKit } from './components/editor/editor-kit';
 
 // Core hooks
 export { useCreateEditor } from './hooks/use-create-editor';
@@ -50,8 +35,6 @@ export type * from './types';
 
 // Backwards compatibility aliases
 export { PlateEditor as Editor } from './components/editor/plate-editor';
-export { BasicEditor as SimpleEditor } from './templates/basic-editor';
-export { RichEditor as FullEditor } from './templates/rich-editor';
 
 // Re-export Plate utilities
 export {
@@ -62,10 +45,7 @@ export {
   useEditorRef,
   useEditorState,
   createPlugins,
-} from '@platejs/react';
-
-// Backwards compatibility exports
-export * from './aliases';
+} from 'platejs/react';
 
 // Re-export design system
-export * from '@gsn/design';
+export * from '@gsnjs/design';

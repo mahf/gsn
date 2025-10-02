@@ -1,15 +1,24 @@
-'use client';
+﻿'use client';
 
-import React, { forwardRef, useState } from 'react';
-import { Editor, type EditorProps, type EditorRef } from '../editor';
+import React, { forwardRef, useState, useImperativeHandle, useRef } from 'react';
+import { Plate, PlateContent, PlateEditor as PlateEditorType } from 'platejs/react';
 import { MarkdownToolbar } from './markdown-toolbar';
 import { MarkdownPreview } from './markdown-preview';
 import { MarkdownSplitView } from './markdown-split-view';
-import { createMarkdownPlugins } from './markdown-plugins';
+import { useCreateEditor } from '../../hooks/use-create-editor';
+import { cn } from '../../utils/cn';
 
 export type MarkdownViewMode = 'edit' | 'preview' | 'split';
 
-export interface MarkdownEditorProps extends Omit<EditorProps, 'plugins' | 'toolbar'> {
+export interface MarkdownEditorProps {
+  id?: string;
+  value?: any[];
+  onChange?: (value: any[]) => void;
+  readOnly?: boolean;
+  placeholder?: string;
+  className?: string;
+  variant?: 'default' | 'minimal' | 'full';
+  autoFocus?: boolean;
   /** Custom plugins to add to the markdown editor */
   additionalPlugins?: any[];
   /** Whether to show the markdown toolbar */
@@ -34,11 +43,19 @@ export interface MarkdownEditorProps extends Omit<EditorProps, 'plugins' | 'tool
   onViewModeChange?: (mode: MarkdownViewMode) => void;
 }
 
+export interface MarkdownEditorRef {
+  editor: PlateEditorType | null
+  focus: () => void
+  blur: () => void
+  getValue: () => any[]
+  setValue: (value: any[]) => void
+}
+
 /**
- * Markdown Editor - Markdown编辑器
- * 专为Markdown编写设计的编辑器，支持实时预览和语法高亮
+ * Markdown Editor - Markdown Editor
+ * Specially designed editor for Markdown writing with real-time preview and syntax highlighting
  */
-export const MarkdownEditor = forwardRef<EditorRef, MarkdownEditorProps>((
+export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>((
   {
     additionalPlugins = [],
     showToolbar = true,
@@ -55,21 +72,14 @@ export const MarkdownEditor = forwardRef<EditorRef, MarkdownEditorProps>((
   },
   ref
 ) => {
+  const editorRef = useRef<PlateEditorType>(null);
   const [currentViewMode, setCurrentViewMode] = useState<MarkdownViewMode>(viewMode);
   const [markdownContent, setMarkdownContent] = useState('');
 
-  const plugins = React.useMemo(
-    () => [
-      ...createMarkdownPlugins({
-        enableSyntaxHighlighting,
-        enableTableEditing,
-        enableMath,
-        enableMermaid,
-      }),
-      ...additionalPlugins,
-    ],
-    [additionalPlugins, enableSyntaxHighlighting, enableTableEditing, enableMath, enableMermaid]
-  );
+  const editor = useCreateEditor({
+    readOnly: false,
+    plugins: additionalPlugins,
+  });
 
   const handleViewModeChange = (mode: MarkdownViewMode) => {
     setCurrentViewMode(mode);
@@ -96,38 +106,69 @@ export const MarkdownEditor = forwardRef<EditorRef, MarkdownEditorProps>((
     enableMermaid,
   ]);
 
-  const handleContentChange = (content: string) => {
-    setMarkdownContent(content);
-    // 这里可以添加实时预览的逻辑
+  const handleContentChange = (content: any[]) => {
+    // Convert Plate content to markdown string for preview
+    const markdownText = content.map(node => {
+      if (node.type === 'paragraph') {
+        return node.children?.map((child: any) => child.text || '').join('') || '';
+      }
+      return '';
+    }).join('\n\n');
+    
+    setMarkdownContent(markdownText);
+    onChange?.(content);
   };
 
-  // 编辑模式
+  useImperativeHandle(ref, () => ({
+    editor: editorRef.current,
+    focus: () => editorRef.current?.focus(),
+    blur: () => editorRef.current?.blur(),
+    getValue: () => editorRef.current?.children || [],
+    setValue: (newValue: any[]) => {
+      if (editorRef.current) {
+        editorRef.current.children = newValue;
+      }
+    },
+  }));
+
+  const variants = {
+    default: 'border border-input rounded-lg',
+    minimal: 'border-transparent',
+    full: 'border border-input rounded-lg shadow-lg',
+  }
+
+  // Edit mode
   if (currentViewMode === 'edit') {
     return (
-      <div className="markdown-editor-container">
-        <Editor
-          {...props}
-          ref={ref}
-          plugins={plugins}
-          toolbar={toolbar}
-          variant="simple"
-          showToolbar={showToolbar}
-          showFloatingToolbar={false}
-          placeholder={props.placeholder || '开始编写Markdown...'}
-          className={`markdown-editor ${props.className || ''}`}
-          onChange={(content) => {
-            props.onChange?.(content);
-            handleContentChange(content);
-          }}
-        />
+      <div className={cn('markdown-editor-container w-full', className)}>
+        {showToolbar && toolbar}
+        <Plate
+          id={props.id}
+          editor={editor}
+          initialValue={value || [{ type: 'paragraph', children: [{ text: '' }] }]}
+          onChange={({ children }) => handleContentChange(children)}
+          readOnly={readOnly}
+          editorRef={editorRef}
+        >
+          <PlateContent
+            className={cn(
+              'min-h-[400px] p-4 focus:outline-none',
+              variants[variant || 'default'],
+              readOnly && 'cursor-not-allowed opacity-50'
+            )}
+            placeholder={placeholder || 'Start writing Markdown...'}
+            disableDefaultStyles
+            autoFocus={autoFocus}
+          />
+        </Plate>
       </div>
     );
   }
 
-  // 预览模式
+  // Preview mode
   if (currentViewMode === 'preview') {
     return (
-      <div className="markdown-editor-container">
+      <div className={cn('markdown-editor-container w-full', className)}>
         {toolbar}
         <MarkdownPreview
           content={markdownContent}
@@ -139,23 +180,22 @@ export const MarkdownEditor = forwardRef<EditorRef, MarkdownEditorProps>((
     );
   }
 
-  // 分屏模式
+  // Split view mode
   return (
-    <div className="markdown-editor-container">
+    <div className={cn('markdown-editor-container w-full', className)}>
       {toolbar}
       <MarkdownSplitView
         editorProps={{
-          ...props,
-          ref,
-          plugins,
+          id: props.id,
+          value,
+          onChange,
+          readOnly,
+          placeholder: placeholder || 'Start writing Markdown...',
+          className: `markdown-editor ${className || ''}`,
+          variant,
+          autoFocus,
+          additionalPlugins,
           showToolbar: false,
-          showFloatingToolbar: false,
-          placeholder: props.placeholder || '开始编写Markdown...',
-          className: `markdown-editor ${props.className || ''}`,
-          onChange: (content) => {
-            props.onChange?.(content);
-            handleContentChange(content);
-          },
         }}
         previewProps={{
           content: markdownContent,

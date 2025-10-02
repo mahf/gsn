@@ -23,7 +23,10 @@
   },
   "dependencies": {
     "lodash": "4.17.21",
-    "nanoid": "3.3.7"
+    "nanoid": "3.3.7",
+    "clsx": "2.1.1",
+    "zod": "^3.23.8",
+    "date-fns": "4.1.0"
   },
   "devDependencies": {
     "@types/lodash": "4.17.0",

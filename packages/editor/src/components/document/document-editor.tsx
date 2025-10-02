@@ -1,183 +1,215 @@
-'use client';
+﻿'use client';
 
-import React, { forwardRef, useState } from 'react';
-import { Editor, type EditorProps, type EditorRef } from '../editor';
+import React, { forwardRef, useState, useImperativeHandle, useRef } from 'react';
+import { Plate, PlateContent, PlateEditor as PlateEditorType } from 'platejs/react';
 import { DocumentToolbar } from './document-toolbar';
 import { DocumentSidebar } from './document-sidebar';
 import { DocumentOutline } from './document-outline';
-import { createDocumentPlugins } from './document-plugins';
+import { useCreateEditor } from '../../hooks/use-create-editor';
+import { cn } from '../../utils/cn';
 
-export interface DocumentEditorProps extends Omit<EditorProps, 'plugins' | 'toolbar'> {
-  /** Custom plugins to add to the document editor */
-  additionalPlugins?: any[];
-  /** Whether to show the document toolbar */
-  showToolbar?: boolean;
-  /** Whether to show the sidebar */
-  showSidebar?: boolean;
-  /** Whether to show the outline */
-  showOutline?: boolean;
-  /** Custom toolbar component */
-  customToolbar?: React.ReactNode;
-  /** Custom sidebar component */
-  customSidebar?: React.ReactNode;
+export interface DocumentEditorProps {
+  id?: string
+  value?: any[]
+  onChange?: (value: any[]) => void
+  readOnly?: boolean
+  placeholder?: string
+  className?: string
+  variant?: 'default' | 'minimal' | 'full'
+  autoFocus?: boolean
   /** Document title */
-  title?: string;
+  title?: string
   /** Document metadata */
   metadata?: {
-    author?: string;
-    createdAt?: Date;
-    updatedAt?: Date;
-    tags?: string[];
-    version?: string;
-  };
-  /** Whether to enable collaboration features */
-  enableCollaboration?: boolean;
-  /** Whether to enable comments */
-  enableComments?: boolean;
-  /** Whether to enable suggestions */
-  enableSuggestions?: boolean;
+    author?: string
+    createdAt?: Date
+    updatedAt?: Date
+    tags?: string[]
+    version?: string
+  }
+  /** UI configuration */
+  showToolbar?: boolean
+  showSidebar?: boolean
+  showOutline?: boolean
+  showFloatingToolbar?: boolean
+  /** Feature configuration */
+  enableCollaboration?: boolean
+  enableComments?: boolean
+  enableSuggestions?: boolean
+  enableAI?: boolean
+  additionalPlugins?: any[]
+}
+
+export interface DocumentEditorRef {
+  editor: PlateEditorType | null
+  focus: () => void
+  blur: () => void
+  getValue: () => any[]
+  setValue: (value: any[]) => void
 }
 
 /**
- * Document Editor - 文档编辑器
- * 专为长文档编辑设计的全功能编辑器
+ * Document Editor - Document Editor
+ * Full-featured editor designed for long document editing
  */
-export const DocumentEditor = forwardRef<EditorRef, DocumentEditorProps>((
-  {
-    additionalPlugins = [],
-    showToolbar = true,
-    showSidebar = true,
-    showOutline = true,
-    customToolbar,
-    customSidebar,
-    title,
-    metadata,
-    enableCollaboration = false,
-    enableComments = false,
-    enableSuggestions = false,
-    ...props
-  },
-  ref
-) => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activeTab, setActiveTab] = useState<'outline' | 'comments' | 'suggestions'>('outline');
+export const DocumentEditor = forwardRef<DocumentEditorRef, DocumentEditorProps>(
+  (
+    {
+      id,
+      value,
+      onChange,
+      readOnly = false,
+      placeholder = 'Start writing your document...',
+      className,
+      variant = 'default',
+      autoFocus = false,
+      title,
+      metadata,
+      showToolbar = true,
+      showSidebar = true,
+      showOutline = true,
+      showFloatingToolbar = true,
+      enableCollaboration = false,
+      enableComments = false,
+      enableSuggestions = false,
+      enableAI = false,
+      additionalPlugins = [],
+    },
+    ref
+  ) => {
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+    const [activeTab, setActiveTab] = useState<'outline' | 'comments' | 'suggestions'>('outline')
+    const editorRef = useRef<PlateEditorType>(null)
 
-  const plugins = React.useMemo(
-    () => [
-      ...createDocumentPlugins({
-        enableCollaboration,
-        enableComments,
-        enableSuggestions,
-      }),
-      ...additionalPlugins,
-    ],
-    [additionalPlugins, enableCollaboration, enableComments, enableSuggestions]
-  );
+    const editor = useCreateEditor({
+      readOnly,
+      plugins: additionalPlugins,
+    })
 
-  const toolbar = React.useMemo(() => {
-    if (!showToolbar) return null;
-    return customToolbar || (
-      <DocumentToolbar
-        title={title}
-        metadata={metadata}
-        enableCollaboration={enableCollaboration}
-        enableComments={enableComments}
-        enableSuggestions={enableSuggestions}
-        onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
-        sidebarCollapsed={sidebarCollapsed}
-      />
-    );
-  }, [
-    showToolbar,
-    customToolbar,
-    title,
-    metadata,
-    enableCollaboration,
-    enableComments,
-    enableSuggestions,
-    sidebarCollapsed,
-  ]);
+    useImperativeHandle(ref, () => ({
+      editor: editorRef.current,
+      focus: () => editorRef.current?.focus(),
+      blur: () => editorRef.current?.blur(),
+      getValue: () => editorRef.current?.children || [],
+      setValue: (newValue: any[]) => {
+        if (editorRef.current) {
+          editorRef.current.children = newValue
+        }
+      },
+    }))
 
-  const sidebar = React.useMemo(() => {
-    if (!showSidebar || sidebarCollapsed) return null;
-    return customSidebar || (
-      <DocumentSidebar
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        enableComments={enableComments}
-        enableSuggestions={enableSuggestions}
-      >
-        {activeTab === 'outline' && showOutline && <DocumentOutline />}
-        {activeTab === 'comments' && enableComments && (
-          <div className="comments-panel">
-            <h3>评论</h3>
-            <p>评论功能开发中...</p>
-          </div>
-        )}
-        {activeTab === 'suggestions' && enableSuggestions && (
-          <div className="suggestions-panel">
-            <h3>建议</h3>
-            <p>建议功能开发中...</p>
-          </div>
-        )}
-      </DocumentSidebar>
-    );
-  }, [
-    showSidebar,
-    sidebarCollapsed,
-    customSidebar,
-    activeTab,
-    enableComments,
-    enableSuggestions,
-    showOutline,
-  ]);
+    const variants = {
+      default: 'border border-input rounded-lg',
+      minimal: 'border-transparent',
+      full: 'border border-input rounded-lg shadow-lg',
+    }
 
-  return (
-    <div className="document-editor-container">
-      {/* 文档头部 */}
-      {title && (
-        <div className="document-header">
-          <h1 className="document-title">{title}</h1>
-          {metadata && (
-            <div className="document-metadata">
-              {metadata.author && (
-                <span className="author">作者: {metadata.author}</span>
-              )}
-              {metadata.updatedAt && (
-                <span className="updated">
-                  更新于: {metadata.updatedAt.toLocaleDateString()}
-                </span>
-              )}
-              {metadata.version && (
-                <span className="version">版本: {metadata.version}</span>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 主编辑区域 */}
-      <div className="document-editor-main">
-        <div className="document-editor-content">
-          <Editor
-            {...props}
-            ref={ref}
-            plugins={plugins}
-            toolbar={toolbar}
-            variant="full"
-            showToolbar={showToolbar}
-            showFloatingToolbar={true}
-            placeholder={props.placeholder || '开始编写你的文档...'}
-            className={`document-editor ${props.className || ''}`}
+    const renderToolbar = () => {
+      if (!showToolbar) return null
+      
+      return (
+        <div className="document-toolbar-wrapper border-b border-border">
+          <DocumentToolbar
+            title={title}
+            metadata={metadata}
+            enableCollaboration={enableCollaboration}
+            enableComments={enableComments}
+            enableSuggestions={enableSuggestions}
+            enableAI={enableAI}
+            onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
+            sidebarCollapsed={sidebarCollapsed}
           />
         </div>
-        
-        {/* 侧边栏 */}
-        {sidebar}
+      )
+    }
+
+    const renderSidebar = () => {
+      if (!showSidebar || sidebarCollapsed) return null
+      
+      return (
+        <div className="document-sidebar-wrapper w-64 border-l border-border bg-muted/30">
+          <DocumentSidebar
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            enableComments={enableComments}
+            enableSuggestions={enableSuggestions}
+          >
+            {activeTab === 'outline' && showOutline && <DocumentOutline />}
+            {activeTab === 'comments' && enableComments && (
+              <div className="comments-panel p-4">
+                <h3 className="text-sm font-semibold mb-4">Comments</h3>
+                <p className="text-sm text-muted-foreground">Comments feature under development...</p>
+              </div>
+            )}
+            {activeTab === 'suggestions' && enableSuggestions && (
+              <div className="suggestions-panel p-4">
+                <h3 className="text-sm font-semibold mb-4">Suggestions</h3>
+                <p className="text-sm text-muted-foreground">Suggestions feature under development...</p>
+              </div>
+            )}
+          </DocumentSidebar>
+        </div>
+      )
+    }
+
+    return (
+      <div className={cn('document-editor-container w-full', className)}>
+        {/* Document Header */}
+        {title && (
+          <div className="document-header px-4 py-6 border-b border-border">
+            <h1 className="document-title text-3xl font-bold mb-2">{title}</h1>
+            {metadata && (
+              <div className="document-metadata text-sm text-muted-foreground space-x-4">
+                {metadata.author && (
+                  <span className="author">Author: {metadata.author}</span>
+                )}
+                {metadata.updatedAt && (
+                  <span className="updated">
+                    Updated: {metadata.updatedAt.toLocaleDateString()}
+                  </span>
+                )}
+                {metadata.version && (
+                  <span className="version">Version: {metadata.version}</span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Main Editor Area */}
+        <div className="document-editor-main flex">
+          <div className="document-editor-content flex-1">
+            {showToolbar && renderToolbar()}
+            
+            <Plate
+              id={id}
+              editor={editor}
+              initialValue={value || [{ type: 'paragraph', children: [{ text: '' }] }]}
+              onChange={({ children }) => onChange?.(children)}
+              readOnly={readOnly}
+              editorRef={editorRef}
+            >
+              <PlateContent
+                className={cn(
+                  'min-h-[500px] p-6 focus:outline-none',
+                  variants[variant],
+                  readOnly && 'cursor-not-allowed opacity-50',
+                  !showToolbar && 'rounded-t-lg'
+                )}
+                placeholder={placeholder}
+                disableDefaultStyles
+                autoFocus={autoFocus}
+              />
+            </Plate>
+          </div>
+          
+          {/* Sidebar */}
+          {renderSidebar()}
+        </div>
       </div>
-    </div>
-  );
-});
+    )
+  }
+)
 
 DocumentEditor.displayName = 'DocumentEditor';
 

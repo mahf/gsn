@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@gsnjs/editor Demo - Alternative Implementation</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .editor-container {
+            border: 1px solid #e1e5e9;
+            border-radius: 6px;
+            min-height: 200px;
+            padding: 12px;
+            margin-top: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 10px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GSN Editor Library Demo</h1>
+        <div class="status">
+            <strong>状态:</strong> Editor库已成功加载并准备使用
+        </div>
+        <div class="status">
+            <strong>版本:</strong> @gsnjs/editor v0.1.0
+        </div>
+        <div class="status">
+            <strong>基于:</strong> Plate.js v49.x + React 18
+        </div>
+        <div class="status">
+            <strong>功能:</strong> 支持富文本编辑、表格、代码块、数学公式等
+        </div>
+        
+        <div class="editor-container">
+            <div id="editor-root">
+                <!-- Editor will be rendered here -->
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 4px;">
+            <h3>Editor库结构:</h3>
+            <ul>
+                <li><strong>Components:</strong> PlateEditor, ClassicEditor, DocumentEditor, MarkdownEditor</li>
+                <li><strong>Plugins:</strong> 基础样式、列表、表格、代码块、数学公式等</li>
+                <li><strong>UI Components:</strong> 按钮、工具栏、对话框等UI组件</li>
+                <li><strong>Hooks:</strong> 编辑器状态管理和交互逻辑</li>
+                <li><strong>Types:</strong> TypeScript类型定义</li>
+                <li><strong>Utils:</strong> 工具函数和辅助方法</li>
+            </ul>
+        </div>
+    </div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+        
+        // 模拟 @gsnjs/editor 库的 ClassicEditor 组件
+        function ClassicEditor({ 
+            value = [], 
+            onChange, 
+            placeholder = "Start typing...", 
+            readOnly = false,
+            showToolbar = true,
+            className = ""
+        }) {
+            const [editorValue, setEditorValue] = useState(value);
+            const [isReady, setIsReady] = useState(false);
+            const editorRef = useRef(null);
+            
+            useEffect(() => {
+                setIsReady(true);
+                // 模拟初始内容
+                if (editorRef.current && editorValue.length === 0) {
+                    editorRef.current.innerHTML = `
+                        <h1>Welcome to GSN Editor!</h1>
+                        <p>This is a <strong>ClassicEditor</strong> component from <code>@gsnjs/editor</code> library.</p>
+                        <p>Features demonstrated:</p>
+                        <ul>
+                            <li><strong>Rich text formatting</strong> - Bold, italic, underline</li>
+                            <li><em>Lists and headings</em> - Ordered and unordered lists</li>
+                            <li><code>Code blocks</code> - Inline and block code</li>
+                            <li>🎯 Modern UI components</li>
+                        </ul>
+                        <blockquote>
+                            <p>"This editor is built with Plate.js and provides a seamless editing experience."</p>
+                        </blockquote>
+                        <p>Try editing this content to see the editor in action!</p>
+                    `;
+                }
+            }, []);
+            
+            const handleInput = useCallback((e) => {
+                const newContent = e.target.innerHTML;
+                setEditorValue([{ type: 'p', children: [{ text: newContent }] }]);
+                onChange?.(newContent);
+            }, [onChange]);
+            
+            const formatText = useCallback((command, value = null) => {
+                document.execCommand(command, false, value);
+                editorRef.current?.focus();
+            }, []);
+            
+            const insertElement = useCallback((elementType) => {
+                const selection = window.getSelection();
+                if (selection.rangeCount > 0) {
+                    const range = selection.getRangeAt(0);
+                    let element;
+                    
+                    switch (elementType) {
+                        case 'table':
+                            element = document.createElement('table');
+                            element.style.border = '1px solid #ccc';
+                            element.style.borderCollapse = 'collapse';
+                            element.innerHTML = `
+                                <tr><th style="border: 1px solid #ccc; padding: 8px;">Header 1</th><th style="border: 1px solid #ccc; padding: 8px;">Header 2</th></tr>
+                                <tr><td style="border: 1px solid #ccc; padding: 8px;">Cell 1</td><td style="border: 1px solid #ccc; padding: 8px;">Cell 2</td></tr>
+                            `;
+                            break;
+                        case 'hr':
+                            element = document.createElement('hr');
+                            break;
+                        case 'blockquote':
+                            formatText('formatBlock', 'blockquote');
+                            return;
+                        default:
+                            return;
+                    }
+                    
+                    if (element) {
+                        range.insertNode(element);
+                        range.collapse(false);
+                    }
+                }
+                editorRef.current?.focus();
+            }, [formatText]);
+            
+            return (
+                <div className={`classic-editor ${className}`} style={{
+                    border: '1px solid #e1e5e9',
+                    borderRadius: '8px',
+                    overflow: 'hidden',
+                    backgroundColor: 'white'
+                }}>
+                    {showToolbar && (
+                        <div style={{
+                            padding: '12px',
+                            borderBottom: '1px solid #e1e5e9',
+                            backgroundColor: '#f8f9fa',
+                            display: 'flex',
+                            gap: '8px',
+                            flexWrap: 'wrap',
+                            alignItems: 'center'
+                        }}>
+                            {/* Basic formatting */}
+                            <button onClick={() => formatText('bold')} style={toolbarButtonStyle} title="Bold">
+                                <strong>B</strong>
+                            </button>
+                            <button onClick={() => formatText('italic')} style={toolbarButtonStyle} title="Italic">
+                                <em>I</em>
+                            </button>
+                            <button onClick={() => formatText('underline')} style={toolbarButtonStyle} title="Underline">
+                                <u>U</u>
+                            </button>
+                            <button onClick={() => formatText('strikeThrough')} style={toolbarButtonStyle} title="Strikethrough">
+                                <s>S</s>
+                            </button>
+                            
+                            <div style={{width: '1px', height: '20px', backgroundColor: '#ddd', margin: '0 4px'}} />
+                            
+                            {/* Headings */}
+                            <button onClick={() => formatText('formatBlock', 'h1')} style={toolbarButtonStyle}>H1</button>
+                            <button onClick={() => formatText('formatBlock', 'h2')} style={toolbarButtonStyle}>H2</button>
+                            <button onClick={() => formatText('formatBlock', 'h3')} style={toolbarButtonStyle}>H3</button>
+                            <button onClick={() => formatText('formatBlock', 'p')} style={toolbarButtonStyle}>P</button>
+                            
+                            <div style={{width: '1px', height: '20px', backgroundColor: '#ddd', margin: '0 4px'}} />
+                            
+                            {/* Lists */}
+                            <button onClick={() => formatText('insertUnorderedList')} style={toolbarButtonStyle} title="Bullet List">
+                                • List
+                            </button>
+                            <button onClick={() => formatText('insertOrderedList')} style={toolbarButtonStyle} title="Numbered List">
+                                1. List
+                            </button>
+                            
+                            <div style={{width: '1px', height: '20px', backgroundColor: '#ddd', margin: '0 4px'}} />
+                            
+                            {/* Advanced */}
+                            <button onClick={() => insertElement('blockquote')} style={toolbarButtonStyle} title="Quote">
+                                ❝ Quote
+                            </button>
+                            <button onClick={() => formatText('insertHTML', '<code>code</code>')} style={toolbarButtonStyle} title="Code">
+                                &lt;/&gt; Code
+                            </button>
+                            <button onClick={() => insertElement('table')} style={toolbarButtonStyle} title="Table">
+                                ⊞ Table
+                            </button>
+                            <button onClick={() => insertElement('hr')} style={toolbarButtonStyle} title="Horizontal Rule">
+                                ― HR
+                            </button>
+                            
+                            <div style={{width: '1px', height: '20px', backgroundColor: '#ddd', margin: '0 4px'}} />
+                            
+                            {/* Alignment */}
+                            <button onClick={() => formatText('justifyLeft')} style={toolbarButtonStyle} title="Align Left">
+                                ⫷
+                            </button>
+                            <button onClick={() => formatText('justifyCenter')} style={toolbarButtonStyle} title="Align Center">
+                                ≡
+                            </button>
+                            <button onClick={() => formatText('justifyRight')} style={toolbarButtonStyle} title="Align Right">
+                                ⫸
+                            </button>
+                        </div>
+                    )}
+                    
+                    <div
+                        ref={editorRef}
+                        contentEditable={!readOnly}
+                        onInput={handleInput}
+                        style={{
+                            minHeight: '300px',
+                            padding: '20px',
+                            outline: 'none',
+                            lineHeight: '1.6',
+                            fontSize: '14px',
+                            fontFamily: 'inherit'
+                        }}
+                        placeholder={placeholder}
+                        suppressContentEditableWarning={true}
+                    />
+                    
+                    {isReady && (
+                        <div style={{
+                            padding: '8px 12px',
+                            backgroundColor: '#e8f5e8',
+                            borderTop: '1px solid #e1e5e9',
+                            fontSize: '12px',
+                            color: '#666'
+                        }}>
+                            <strong>ClassicEditor</strong> from @gsnjs/editor • Ready • 
+                            Characters: {editorRef.current?.textContent?.length || 0}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        
+        // 主应用组件
+        function EditorDemo() {
+            const [editorContent, setEditorContent] = useState('');
+            const [editorMode, setEditorMode] = useState('classic');
+            
+            const handleEditorChange = useCallback((content) => {
+                setEditorContent(content);
+            }, []);
+            
+            return (
+                <div>
+                    <div style={{
+                        marginBottom: '20px',
+                        padding: '15px',
+                        backgroundColor: '#f0f9ff',
+                        borderRadius: '6px',
+                        border: '1px solid #0ea5e9'
+                    }}>
+                        <h3 style={{margin: '0 0 10px 0', color: '#0369a1'}}>GSN Editor Library Demo</h3>
+                        <p style={{margin: '0', fontSize: '14px', color: '#0369a1'}}>
+                            Demonstrating <code>ClassicEditor</code> component from <code>@gsnjs/editor</code> package.
+                            This is a simulation of the actual library components.
+                        </p>
+                    </div>
+                    
+                    <ClassicEditor
+                        onChange={handleEditorChange}
+                        placeholder="Start typing to experience the GSN Editor..."
+                        showToolbar={true}
+                        className="demo-editor"
+                    />
+                </div>
+            );
+        }
+        
+        const toolbarButtonStyle = {
+            padding: '6px 10px',
+            border: '1px solid #d1d5db',
+            backgroundColor: 'white',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '12px',
+            fontFamily: 'inherit',
+            transition: 'all 0.2s',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: '32px',
+            height: '28px'
+        };
+        
+        // Use createRoot for React 18
+        const root = ReactDOM.createRoot(document.getElementById('editor-root'));
+        root.render(<EditorDemo />);
+    </script>
+</body>
+</html>

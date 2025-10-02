@@ -54,7 +54,7 @@ import {
   createFontFamilyPlugin,
   
   type PlatePlugin,
-} from '@udecode/plate-common';
+} from 'platejs/react';
 
 /**
  * Markdown插件选项接口

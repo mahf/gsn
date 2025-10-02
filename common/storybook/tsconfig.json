@@ -1,0 +1,36 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@gsnjs/editor": ["../../packages/editor/src"],
+      "@gsnjs/design": ["../../packages/design/src"]
+    }
+  },
+  "include": [
+    "src",
+    ".storybook/**/*",
+    "../../packages/**/*.stories.tsx",
+    "../../packages/**/*.stories.ts"
+  ],
+  "references": [
+    { "path": "../../packages/editor" },
+    { "path": "../../packages/design" }
+  ]
+}

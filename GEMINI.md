@@ -115,7 +115,7 @@
 ├── packages/              # 组件库包
 │   ├── core/              # Core组件库
 │   ├── design/            # Design组件库
-│   ├── editors/           # 文档编辑组件
+│   ├── editor/           # 文档编辑组件
 │   ├── bitable/           # 多维表格
 │   └── sheets/            # 高性能在线表格
 ├── icons/                 # 图标源目录（lucide/自定义）

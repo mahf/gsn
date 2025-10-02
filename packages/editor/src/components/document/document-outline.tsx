@@ -1,7 +1,7 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useEditorRef } from '@udecode/plate-common';
+import { useEditorRef } from 'platejs-common';
 
 export interface OutlineItem {
   id: string;

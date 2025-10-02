@@ -58,7 +58,7 @@ export const WithoutToolbar: Story = {
 export const ReadOnly: Story = {
   args: {
     readOnly: true,
-    initialValue: [
+    value: [
       {
         type: 'p',
         children: [
@@ -98,7 +98,7 @@ export const ReadOnly: Story = {
 export const WithInitialContent: Story = {
   args: {
     placeholder: '编辑器已有初始内容',
-    initialValue: [
+    value: [
       {
         type: 'h1',
         children: [{ text: '欢迎使用经典编辑器' }],

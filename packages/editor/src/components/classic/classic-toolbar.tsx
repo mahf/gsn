@@ -5,12 +5,9 @@ import {
   Toolbar,
   ToolbarGroup,
   ToolbarSeparator,
-  TextFormattingGroup,
-  BlockFormattingGroup,
-  ListFormattingGroup,
-  HistoryGroup,
   type ToolbarProps,
-} from '../toolbar';
+} from '../../ui/toolbar';
+import { FixedToolbarButtons } from '../../ui/fixed-toolbar-buttons';
 
 export interface ClassicToolbarProps extends Omit<ToolbarProps, 'children'> {
   /** Whether to show text formatting tools */
@@ -39,47 +36,7 @@ export const ClassicToolbar: React.FC<ClassicToolbarProps> = ({
 }) => {
   return (
     <Toolbar {...props}>
-      {/* 历史操作组 */}
-      {showHistory && (
-        <>
-          <ToolbarGroup>
-            <HistoryGroup />
-          </ToolbarGroup>
-          <ToolbarSeparator />
-        </>
-      )}
-
-      {/* 文本格式化组 */}
-      {showTextFormatting && (
-        <>
-          <ToolbarGroup>
-            <TextFormattingGroup />
-          </ToolbarGroup>
-          <ToolbarSeparator />
-        </>
-      )}
-
-      {/* 块格式化组 */}
-      {showBlockFormatting && (
-        <>
-          <ToolbarGroup>
-            <BlockFormattingGroup />
-          </ToolbarGroup>
-          <ToolbarSeparator />
-        </>
-      )}
-
-      {/* 列表格式化组 */}
-      {showListFormatting && (
-        <>
-          <ToolbarGroup>
-            <ListFormattingGroup />
-          </ToolbarGroup>
-          {additionalGroups && <ToolbarSeparator />}
-        </>
-      )}
-
-      {/* 额外的工具栏组 */}
+      <FixedToolbarButtons />
       {additionalGroups}
     </Toolbar>
   );

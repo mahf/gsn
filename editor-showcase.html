@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSN Editor Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .editor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .editor-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .editor-card:hover {
+            border-color: #4f46e5;
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.15);
+        }
+        
+        .editor-header {
+            background: #f8fafc;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .editor-header h3 {
+            color: #1f2937;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .editor-header p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .editor-content {
+            padding: 20px;
+            min-height: 300px;
+            background: white;
+        }
+        
+        .demo-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+            background: #f9fafb;
+            border: 2px dashed #d1d5db;
+            border-radius: 6px;
+            color: #6b7280;
+            font-size: 1rem;
+            text-align: center;
+            flex-direction: column;
+        }
+        
+        .demo-placeholder .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .features {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+        
+        .features h2 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .feature-item {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .feature-item .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #4f46e5;
+        }
+        
+        .feature-item h4 {
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .feature-item p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .note {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            color: #92400e;
+        }
+        
+        .note h4 {
+            margin-bottom: 10px;
+            color: #92400e;
+        }
+        
+        .code-block {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 GSN Editor Library</h1>
+            <p>功能强大的富文本编辑器组件库 - 基于 Plate.js 构建</p>
+        </div>
+        
+        <div class="content">
+            <div class="editor-grid">
+                <div class="editor-card">
+                    <div class="editor-header">
+                        <h3>📝 Classic Editor</h3>
+                        <p>经典富文本编辑器，提供传统的富文本编辑体验</p>
+                    </div>
+                    <div class="editor-content">
+                        <div class="demo-placeholder">
+                            <div class="icon">📝</div>
+                            <div>
+                                <strong>Classic Editor 演示</strong><br>
+                                支持基础格式化、标题、列表等功能
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-card">
+                    <div class="editor-header">
+                        <h3>📄 Document Editor</h3>
+                        <p>文档编辑器，适合创建和编辑长文档</p>
+                    </div>
+                    <div class="editor-content">
+                        <div class="demo-placeholder">
+                            <div class="icon">📄</div>
+                            <div>
+                                <strong>Document Editor 演示</strong><br>
+                                专为文档创作优化的编辑器
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-card">
+                    <div class="editor-header">
+                        <h3>📋 Markdown Editor</h3>
+                        <p>Markdown编辑器，支持实时预览</p>
+                    </div>
+                    <div class="editor-content">
+                        <div class="demo-placeholder">
+                            <div class="icon">📋</div>
+                            <div>
+                                <strong>Markdown Editor 演示</strong><br>
+                                支持Markdown语法和实时预览
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-card">
+                    <div class="editor-header">
+                        <h3>💬 Comment Editor</h3>
+                        <p>评论编辑器，轻量级的评论输入组件</p>
+                    </div>
+                    <div class="editor-content">
+                        <div class="demo-placeholder">
+                            <div class="icon">💬</div>
+                            <div>
+                                <strong>Comment Editor 演示</strong><br>
+                                轻量级评论和回复编辑器
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="features">
+                <h2>✨ 核心特性</h2>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="icon">🎨</div>
+                        <h4>丰富的格式化</h4>
+                        <p>支持粗体、斜体、下划线、颜色等多种文本格式</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">🔧</div>
+                        <h4>高度可定制</h4>
+                        <p>灵活的配置选项，可根据需求定制编辑器功能</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">📱</div>
+                        <h4>响应式设计</h4>
+                        <p>完美适配桌面和移动设备，提供一致的用户体验</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">⚡</div>
+                        <h4>高性能</h4>
+                        <p>基于现代React技术栈，提供流畅的编辑体验</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="note">
+                <h4>📋 如何运行 Storybook</h4>
+                <p>要查看完整的交互式组件演示，请按照以下步骤运行 Storybook：</p>
+                <div class="code-block">
+# 1. 安装依赖
+cd "E:\Working\RMF\2.0\03.sourcecodes\saas\gsn"
+pnpm install
+
+# 2. 运行 Storybook (推荐方法)
+pnpm storybook:dev
+
+# 或者使用 npx (备选方法)
+npx storybook@8.2.8 dev -p 6006 --config-dir common/storybook/.storybook
+                </div>
+                <p style="margin-top: 15px;">
+                    <strong>注意：</strong> 如果遇到依赖问题，请确保 NODE_ENV 设置为 development，并安装所有必要的 Storybook 依赖包。
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

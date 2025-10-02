@@ -1,9 +1,9 @@
-import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { clsx, twMerge } from '@gsnjs/design';
+import type { ClassValue } from 'clsx';
 
 /**
- * 合并CSS类名的工具函数
- * 结合clsx和tailwind-merge，提供条件类名和Tailwind冲突解决
+ * Utility function to merge class names using clsx and tailwind-merge
+ * This function combines clsx for conditional classes and tailwind-merge for Tailwind CSS class deduplication
  */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
